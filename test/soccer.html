@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>민재의 슈팅을 막아라</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  background: #cfeeff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: Arial, sans-serif;
+  user-select: none;
+}
+
+.phone-screen {
+  width: min(100vw, 430px);
+  height: min(100vh, 860px);
+  aspect-ratio: 9 / 16;
+  background: #eaf8ff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  overflow: hidden;
+  position: relative;
+}
+
+.round {
+  font-size: 22px;
+  font-weight: bold;
+  margin-top: 8px;
+  color: #4b8fc0;
+}
+
+.score {
+  font-size: 17px;
+  margin-top: 8px;
+  color: #4b8fc0;
+}
+
+.character-box {
+  width: 220px;
+  height: 220px;
+  margin-top: 18px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.character {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.result {
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34px;
+  font-weight: 900;
+  margin-top: 4px;
+}
+
+.goal {
+  width: 260px;
+  margin-top: 0;
+  image-rendering: pixelated;
+}
+
+.gauge-area {
+  margin-top: auto;
+  width: 100%;
+  margin-bottom: 42px;
+}
+
+.gauge {
+  width: 100%;
+  height: 38px;
+  border: 4px solid #222;
+  background: white;
+  position: relative;
+  overflow: hidden;
+}
+
+.center-line {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 4px;
+  height: 100%;
+  background: #22c55e;
+  transform: translateX(-50%);
+  z-index: 1;
+}
+
+.marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 10px;
+  height: 100%;
+  background: #111;
+  z-index: 2;
+}
+
+.guide {
+  margin-top: 10px;
+  font-size: 13px;
+  color: #6b9fbd;
+  text-align: center;
+}
+
+.result-perfect { color: #22c55e; }
+.result-great { color: #3b82f6; }
+.result-good { color: #eab308; }
+.result-miss { color: #ef4444; }
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(234, 248, 255, 0.96);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10;
+}
+
+.how-to-box {
+  width: 86%;
+  padding: 26px 22px;
+  background: white;
+  border: 4px solid #7dbde8;
+  border-radius: 20px;
+  text-align: center;
+  color: #4b8fc0;
+}
+
+.how-to-box h1 {
+  font-size: 28px;
+  margin-bottom: 18px;
+}
+
+.how-to-box p {
+  font-size: 15px;
+  line-height: 1.7;
+  margin-bottom: 14px;
+}
+
+.point-list {
+  font-size: 15px;
+  line-height: 1.8;
+  margin: 12px 0 18px;
+  color: #333;
+}
+
+.start-button,
+.restart-button {
+  padding: 12px 28px;
+  border: none;
+  border-radius: 12px;
+  background: #4b8fc0;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.countdown {
+  font-size: 72px;
+  font-weight: 900;
+  color: #4b8fc0;
+}
+
+.end-screen {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: auto;
+  margin-bottom: auto;
+  color: #4b8fc0;
+  text-align: center;
+}
+
+.end-screen h2 {
+  font-size: 28px;
+}
+
+.final-score {
+  font-size: 30px;
+  font-weight: 900;
+  color: #222;
+}
+
+.result-counts {
+  font-size: 16px;
+  line-height: 1.8;
+  color: #333;
+}
+</style>
+</head>
+
+<body>
+
+<div class="phone-screen">
+
+  <div class="round" id="roundText">Round 1 / 5</div>
+  <div class="score" id="scoreText">Score : 0</div>
+
+  <div class="character-box" id="characterBox">
+    <img src="images/soccermj.png" class="character" id="character">
+  </div>
+
+  <div class="result" id="resultText"></div>
+
+  <img src="images/goalpost.png" class="goal" id="goal">
+
+  <div class="gauge-area" id="gameArea">
+    <div class="gauge" id="gauge">
+      <div class="center-line"></div>
+      <div class="marker" id="marker"></div>
+    </div>
+    <div class="guide">CLICK or SPACE</div>
+  </div>
+
+  <div class="end-screen" id="endScreen">
+    <h2>GAME END</h2>
+    <div>TOTAL SCORE</div>
+    <div class="final-score" id="finalScore">0</div>
+
+    <div class="result-counts">
+      PERFECT : <span id="perfectCount">0</span><br>
+      GREAT : <span id="greatCount">0</span><br>
+      GOOD : <span id="goodCount">0</span><br>
+      MISS : <span id="missCount">0</span>
+    </div>
+
+    <button class="restart-button" onclick="restartGame()">다시하기</button>
+  </div>
+
+  <div class="overlay" id="howToOverlay">
+    <div class="how-to-box">
+      <h1>HOW TO PLAY</h1>
+
+      <p>
+        민재의 슈팅을 막으세요!<br>
+        게이지 위의 검은 마커가 좌우로 움직입니다.
+      </p>
+
+      <p>
+        가운데 초록색 선에 가까울수록<br>
+        더 높은 점수를 얻을 수 있습니다.
+      </p>
+
+      <div class="point-list">
+        PERFECT : 10점<br>
+        GREAT : 7점<br>
+        GOOD : 4점<br>
+        MISS : 0점
+      </div>
+
+      <p>
+        화면을 터치하여 슛을 막으세요!
+      </p>
+
+      <button class="start-button" onclick="startCountdown()">확인</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="countdownOverlay" style="display:none;">
+    <div class="countdown" id="countdownText">3</div>
+  </div>
+
+</div>
+
+<script>
+const TOTAL_ROUNDS = 5;
+
+let currentRound = 1;
+let totalScore = 0;
+
+let markerPosition = 0;
+let markerDirection = 1;
+let markerSpeed = 4;
+
+let isPlaying = false;
+let isJudging = false;
+
+let resultCounts = {
+  PERFECT: 0,
+  GREAT: 0,
+  GOOD: 0,
+  MISS: 0
+};
+
+const marker = document.getElementById("marker");
+const gauge = document.getElementById("gauge");
+const character = document.getElementById("character");
+const characterBox = document.getElementById("characterBox");
+const resultText = document.getElementById("resultText");
+const roundText = document.getElementById("roundText");
+const scoreText = document.getElementById("scoreText");
+const gameArea = document.getElementById("gameArea");
+const endScreen = document.getElementById("endScreen");
+const finalScore = document.getElementById("finalScore");
+const goal = document.getElementById("goal");
+
+const howToOverlay = document.getElementById("howToOverlay");
+const countdownOverlay = document.getElementById("countdownOverlay");
+const countdownText = document.getElementById("countdownText");
+
+const perfectCount = document.getElementById("perfectCount");
+const greatCount = document.getElementById("greatCount");
+const goodCount = document.getElementById("goodCount");
+const missCount = document.getElementById("missCount");
+
+function startCountdown() {
+  howToOverlay.style.display = "none";
+  countdownOverlay.style.display = "flex";
+
+  const countdownValues = ["3", "2", "1", "START!"];
+  let index = 0;
+
+  countdownText.textContent = countdownValues[index];
+
+  const countdownTimer = setInterval(() => {
+    index++;
+
+    if (index >= countdownValues.length) {
+      clearInterval(countdownTimer);
+      countdownOverlay.style.display = "none";
+      startGame();
+      return;
+    }
+
+    countdownText.textContent = countdownValues[index];
+  }, 700);
+}
+
+function startGame() {
+  isPlaying = true;
+  isJudging = false;
+  moveMarker();
+}
+
+function moveMarker() {
+  if (!isPlaying) return;
+
+  const maxPosition = gauge.clientWidth - marker.clientWidth;
+
+  markerPosition += markerSpeed * markerDirection;
+
+  if (markerPosition >= maxPosition) {
+    markerPosition = maxPosition;
+    markerDirection = -1;
+  }
+
+  if (markerPosition <= 0) {
+    markerPosition = 0;
+    markerDirection = 1;
+  }
+
+  marker.style.left = markerPosition + "px";
+
+  requestAnimationFrame(moveMarker);
+}
+
+function judgeTiming() {
+  const gaugeCenter = gauge.clientWidth / 2;
+  const markerCenter = markerPosition + marker.clientWidth / 2;
+  const distance = Math.abs(markerCenter - gaugeCenter);
+
+  const maxDistance = gauge.clientWidth / 2;
+  const distancePercent = (distance / maxDistance) * 100;
+
+  if (distancePercent <= 4) {
+    return { name: "PERFECT", score: 10, className: "result-perfect" };
+  }
+
+  if (distancePercent <= 12) {
+    return { name: "GREAT", score: 7, className: "result-great" };
+  }
+
+  if (distancePercent <= 25) {
+    return { name: "GOOD", score: 4, className: "result-good" };
+  }
+
+  return { name: "MISS", score: 0, className: "result-miss" };
+}
+
+function shoot() {
+  if (!isPlaying || isJudging) return;
+
+  isJudging = true;
+
+  character.src = "images/shootmj.png";
+
+  const result = judgeTiming();
+
+  totalScore += result.score;
+  resultCounts[result.name]++;
+
+  scoreText.textContent = "Score : " + totalScore;
+  resultText.textContent = result.name;
+  resultText.className = "result " + result.className;
+
+  setTimeout(() => {
+    character.src = "images/soccermj.png";
+    resultText.textContent = "";
+    resultText.className = "result";
+
+    currentRound++;
+
+    if (currentRound > TOTAL_ROUNDS) {
+      endGame();
+      return;
+    }
+
+    roundText.textContent = `Round ${currentRound} / ${TOTAL_ROUNDS}`;
+
+    markerSpeed += 0.45;
+    isJudging = false;
+  }, 1000);
+}
+
+function endGame() {
+  isPlaying = false;
+
+  characterBox.style.display = "none";
+  goal.style.display = "none";
+  gameArea.style.display = "none";
+  resultText.style.display = "none";
+
+  roundText.textContent = "";
+  scoreText.textContent = "";
+
+  finalScore.textContent = totalScore;
+
+  perfectCount.textContent = resultCounts.PERFECT;
+  greatCount.textContent = resultCounts.GREAT;
+  goodCount.textContent = resultCounts.GOOD;
+  missCount.textContent = resultCounts.MISS;
+
+  endScreen.style.display = "flex";
+}
+
+function restartGame() {
+  location.reload();
+}
+
+document.addEventListener("keydown", function(event) {
+  if (event.code === "Space") {
+    event.preventDefault();
+
+    if (howToOverlay.style.display !== "none") return;
+    if (countdownOverlay.style.display !== "none") return;
+
+    shoot();
+  }
+});
+
+document.addEventListener("click", function(event) {
+  if (event.target.classList.contains("start-button")) return;
+  if (event.target.classList.contains("restart-button")) return;
+  if (howToOverlay.style.display !== "none") return;
+  if (countdownOverlay.style.display !== "none") return;
+
+  shoot();
+});
+</script>
+
+</body>
+</html>

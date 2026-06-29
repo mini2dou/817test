@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>GAME SELECT</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    min-height:100vh;
+    background:#cfeeff;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-family:Arial,sans-serif;
+}
+
+/* 세로 고정 게임 화면 */
+.phone-screen{
+    width:min(100vw,430px);
+    height:min(100vh,860px);
+    aspect-ratio:9/16;
+
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+
+    padding:40px 20px;
+}
+
+/* GAME SELECT 텍스트 */
+.title{
+    font-size:32px;
+    font-weight:900;
+    color:#5a9fcf;
+    letter-spacing:2px;
+
+    margin-top:20px;
+}
+
+/* 버튼 영역 */
+.select-area{
+    flex:1;
+
+    width:100%;
+
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+
+    gap:40px;
+}
+
+/* PNG 버튼 */
+.game-icon{
+    width:140px;
+    cursor:pointer;
+
+    transition:
+        transform .15s ease,
+        opacity .15s ease;
+}
+
+.game-icon:hover{
+    transform:scale(1.05);
+}
+
+.game-icon:active{
+    transform:scale(0.92);
+}
+
+.bottom-guide{
+    font-size:13px;
+    color:#7aaed1;
+
+    margin-bottom:10px;
+}
+
+/* 작은 화면 대응 */
+@media (max-height:700px){
+
+    .title{
+        font-size:26px;
+    }
+
+    .select-area{
+        gap:28px;
+    }
+
+    .game-icon{
+        width:110px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<main class="phone-screen">
+
+    <div class="title">
+        GAME SELECT
+    </div>
+
+    <section class="select-area">
+
+        <img
+            src="images/soccer.png"
+            alt="soccer"
+            class="game-icon"
+            onclick="selectGame('soccer')"
+        >
+
+        <img
+            src="images/mandu.png"
+            alt="mandu"
+            class="game-icon"
+            onclick="selectGame('mandu')"
+        >
+
+        <img
+            src="images/gift.png"
+            alt="gift"
+            class="game-icon"
+            onclick="selectGame('gift')"
+        >
+
+    </section>
+
+    <div class="bottom-guide">
+        TAP TO SELECT
+    </div>
+
+</main>
+
+<script>
+
+function selectGame(gameName){
+
+    if(gameName === "soccer"){
+    location.href = "soccer.html";
+    }
+
+    if(gameName === "mandu"){
+        alert("mandu game");
+
+        // location.href = "mandu.html";
+    }
+
+    if(gameName === "gift"){
+        alert("gift game");
+
+        // location.href = "gift.html";
+    }
+}
+
+</script>
+
+</body>
+</html>
