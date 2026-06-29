@@ -21,6 +21,7 @@ body {
   align-items: center;
   font-family: Arial, sans-serif;
   user-select: none;
+  touch-action: manipulation;
 }
 
 .phone-screen {
@@ -30,6 +31,7 @@ body {
   background: #fff3df;
   position: relative;
   overflow: hidden;
+  touch-action: manipulation;
 }
 
 .score {
@@ -69,17 +71,21 @@ body {
 }
 
 @keyframes steamMove {
+
   0% {
-    transform: translateY(40px);
+    transform: translate(0px, 40px);
     opacity: 0;
   }
-  40% {
-    opacity: 0.6;
+
+  30% {
+    opacity: 0.5;
   }
+
   100% {
-    transform: translateY(-120px);
+    transform: translate(-140px, -120px);
     opacity: 0;
   }
+
 }
 
 .ground {
@@ -91,32 +97,6 @@ body {
   background: #7a4a21;
 }
 
-.ground::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 8px;
-  width: 200%;
-  height: 38px;
-  background: repeating-linear-gradient(
-    90deg,
-    #b9824a 0px,
-    #b9824a 24px,
-    #9f6d3d 24px,
-    #9f6d3d 48px
-  );
-  animation: groundMove 0.7s linear infinite;
-}
-
-@keyframes groundMove {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-48px);
-  }
-}
-
 .player {
   position: absolute;
   left: 64px;
@@ -125,6 +105,21 @@ body {
   height: auto;
   z-index: 3;
   image-rendering: pixelated;
+  animation: bounce 0.28s infinite;
+}
+
+@keyframes bounce {
+  0% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-4px);
+  }
+
+  100% {
+    transform: translateY(0px);
+  }
 }
 
 .obstacle-wrap {
@@ -234,6 +229,7 @@ body {
   display: flex;
   gap: 10px;
 }
+
 </style>
 </head>
 
@@ -261,8 +257,7 @@ body {
       </p>
 
       <p>
-        화면을 터치하거나<br>
-        스페이스바를 눌러 점프하세요.
+        화면을 터치하여 점프하세요.
       </p>
 
       <p>
@@ -322,6 +317,8 @@ let obstacleSpeed = 7;
 
 let animationId = null;
 let lastTime = 0;
+
+let groundPosition = 0;
 
 function startCountdown() {
   howToOverlay.style.display = "none";
@@ -462,8 +459,14 @@ function updateObstacles(deltaTime) {
       obstacles.splice(i, 1);
     }
   }
-
   obstacleSpeed += 0.0015;
+
+groundPosition -= obstacleSpeed;
+
+document.querySelector(".ground").style.setProperty(
+  "--ground-x",
+  groundPosition + "px"
+);
 }
 
 function updateScore(currentTime) {
@@ -547,7 +550,9 @@ document.addEventListener("keydown", function(event) {
   }
 });
 
-document.addEventListener("click", function(event) {
+function handleJumpInput(event) {
+  event.preventDefault();
+
   if (event.target.classList.contains("start-button")) return;
   if (event.target.classList.contains("restart-button")) return;
   if (event.target.classList.contains("back-button")) return;
@@ -555,7 +560,9 @@ document.addEventListener("click", function(event) {
   if (countdownOverlay.style.display !== "none") return;
 
   jump();
-});
+}
+
+document.addEventListener("pointerdown", handleJumpInput, { passive: false });
 </script>
 
 </body>
