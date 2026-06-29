@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>찜기 탈출 만두</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  background: #cfeeff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: Arial, sans-serif;
+  user-select: none;
+}
+
+.phone-screen {
+  width: min(100vw, 430px);
+  height: min(100vh, 860px);
+  aspect-ratio: 9 / 16;
+  background: #fff3df;
+  position: relative;
+  overflow: hidden;
+}
+
+.score {
+  position: absolute;
+  top: 22px;
+  right: 24px;
+  font-size: 20px;
+  font-weight: 900;
+  color: #7a4a21;
+  z-index: 5;
+}
+
+.game-area {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.steam {
+  position: absolute;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+  animation: steamMove 6s linear infinite;
+}
+
+.steam.one {
+  left: 60px;
+  top: 170px;
+}
+
+.steam.two {
+  left: 250px;
+  top: 260px;
+  animation-delay: 2s;
+}
+
+@keyframes steamMove {
+  0% {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(-120px);
+    opacity: 0;
+  }
+}
+
+.ground {
+  position: absolute;
+  left: 0;
+  bottom: 90px;
+  width: 100%;
+  height: 8px;
+  background: #7a4a21;
+}
+
+.ground::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 200%;
+  height: 38px;
+  background: repeating-linear-gradient(
+    90deg,
+    #b9824a 0px,
+    #b9824a 24px,
+    #9f6d3d 24px,
+    #9f6d3d 48px
+  );
+  animation: groundMove 0.7s linear infinite;
+}
+
+@keyframes groundMove {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-48px);
+  }
+}
+
+.player {
+  position: absolute;
+  left: 64px;
+  bottom: 98px;
+  width: 82px;
+  height: auto;
+  z-index: 3;
+  image-rendering: pixelated;
+}
+
+.obstacle-wrap {
+  position: absolute;
+  bottom: 98px;
+  left: 430px;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  z-index: 3;
+}
+
+.fire-img {
+  image-rendering: pixelated;
+  display: block;
+}
+
+.fire-small {
+  width: 46px;
+  height: auto;
+}
+
+.fire-normal {
+  width: 58px;
+  height: auto;
+}
+
+.fire-big {
+  width: 72px;
+  height: auto;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 243, 223, 0.96);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10;
+}
+
+.how-to-box {
+  width: 86%;
+  padding: 26px 22px;
+  background: white;
+  border: 4px solid #d89b5b;
+  border-radius: 20px;
+  text-align: center;
+  color: #7a4a21;
+}
+
+.how-to-box h1 {
+  font-size: 28px;
+  margin-bottom: 18px;
+}
+
+.how-to-box p {
+  font-size: 15px;
+  line-height: 1.7;
+  margin-bottom: 14px;
+}
+
+.start-button,
+.restart-button,
+.back-button {
+  padding: 12px 26px;
+  border: none;
+  border-radius: 12px;
+  background: #d89b5b;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.countdown {
+  font-size: 72px;
+  font-weight: 900;
+  color: #7a4a21;
+}
+
+.end-screen {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 243, 223, 0.96);
+  z-index: 9;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+  color: #7a4a21;
+}
+
+.end-screen h2 {
+  font-size: 32px;
+}
+
+.final-score {
+  font-size: 34px;
+  font-weight: 900;
+  color: #222;
+}
+
+.button-row {
+  display: flex;
+  gap: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="phone-screen">
+
+  <div class="score" id="scoreText">SCORE 0</div>
+
+  <div class="game-area" id="gameArea">
+    <div class="steam one"></div>
+    <div class="steam two"></div>
+    <div class="ground"></div>
+
+    <img src="images/runningmandu.png" class="player" id="player">
+  </div>
+
+  <div class="overlay" id="howToOverlay">
+    <div class="how-to-box">
+      <h1>HOW TO PLAY</h1>
+
+      <p>
+        찜기에서 탈출한 만두가<br>
+        뜨거운 불을 피해 달려요!
+      </p>
+
+      <p>
+        화면을 터치하거나<br>
+        스페이스바를 눌러 점프하세요.
+      </p>
+
+      <p>
+        오래 버틸수록 점수가 올라갑니다.
+      </p>
+
+      <button class="start-button" onclick="startCountdown()">확인</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="countdownOverlay" style="display:none;">
+    <div class="countdown" id="countdownText">3</div>
+  </div>
+
+  <div class="end-screen" id="endScreen">
+    <h2>GAME OVER</h2>
+    <div>SCORE</div>
+    <div class="final-score" id="finalScore">0</div>
+
+    <div class="button-row">
+      <button class="restart-button" onclick="restartGame()">다시하기</button>
+      <button class="back-button" onclick="goSelect()">선택화면</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const player = document.getElementById("player");
+const gameArea = document.getElementById("gameArea");
+const scoreText = document.getElementById("scoreText");
+const finalScore = document.getElementById("finalScore");
+
+const howToOverlay = document.getElementById("howToOverlay");
+const countdownOverlay = document.getElementById("countdownOverlay");
+const countdownText = document.getElementById("countdownText");
+const endScreen = document.getElementById("endScreen");
+
+const GROUND_BOTTOM = 98;
+
+let playerY = 0;
+let velocityY = 0;
+let gravity = 0.85;
+let jumpPower = 15;
+let isJumping = false;
+
+let isPlaying = false;
+let isGameOver = false;
+
+let score = 0;
+let lastScoreTime = 0;
+
+let obstacles = [];
+let obstacleTimer = 0;
+let obstacleInterval = 1200;
+let obstacleSpeed = 7;
+
+let animationId = null;
+let lastTime = 0;
+
+function startCountdown() {
+  howToOverlay.style.display = "none";
+  countdownOverlay.style.display = "flex";
+
+  const values = ["3", "2", "1", "START!"];
+  let index = 0;
+
+  countdownText.textContent = values[index];
+
+  const timer = setInterval(() => {
+    index++;
+
+    if (index >= values.length) {
+      clearInterval(timer);
+      countdownOverlay.style.display = "none";
+      startGame();
+      return;
+    }
+
+    countdownText.textContent = values[index];
+  }, 700);
+}
+
+function startGame() {
+  isPlaying = true;
+  isGameOver = false;
+  lastTime = performance.now();
+  lastScoreTime = performance.now();
+  animationId = requestAnimationFrame(gameLoop);
+}
+
+function jump() {
+  if (!isPlaying || isGameOver) return;
+  if (isJumping) return;
+
+  velocityY = jumpPower;
+  isJumping = true;
+}
+
+function createObstacle() {
+  const obstacleWrap = document.createElement("div");
+  obstacleWrap.classList.add("obstacle-wrap");
+
+  const random = Math.random();
+
+  let type = "normal";
+  let fireCount = 1;
+
+  if (random < 0.35) {
+    type = "small";
+    fireCount = 1;
+  } else if (random < 0.70) {
+    type = "normal";
+    fireCount = 1;
+  } else if (random < 0.90) {
+    type = "big";
+    fireCount = 1;
+  } else {
+    type = "normal";
+    fireCount = 2;
+  }
+
+  for (let i = 0; i < fireCount; i++) {
+    const fire = document.createElement("img");
+    fire.src = "images/fire.png";
+    fire.classList.add("fire-img");
+
+    if (type === "small") {
+      fire.classList.add("fire-small");
+    } else if (type === "big") {
+      fire.classList.add("fire-big");
+    } else {
+      fire.classList.add("fire-normal");
+    }
+
+    obstacleWrap.appendChild(fire);
+  }
+
+  obstacleWrap.style.left = "430px";
+  gameArea.appendChild(obstacleWrap);
+
+  obstacles.push({
+    element: obstacleWrap,
+    x: 430,
+    type: type,
+    fireCount: fireCount
+  });
+}
+
+function gameLoop(currentTime) {
+  if (!isPlaying || isGameOver) return;
+
+  const deltaTime = currentTime - lastTime;
+  lastTime = currentTime;
+
+  updatePlayer();
+  updateObstacles(deltaTime);
+  updateScore(currentTime);
+  checkCollisions();
+
+  animationId = requestAnimationFrame(gameLoop);
+}
+
+function updatePlayer() {
+  if (isJumping) {
+    playerY += velocityY;
+    velocityY -= gravity;
+
+    if (playerY <= 0) {
+      playerY = 0;
+      velocityY = 0;
+      isJumping = false;
+    }
+
+    player.style.bottom = (GROUND_BOTTOM + playerY) + "px";
+  }
+}
+
+function updateObstacles(deltaTime) {
+  obstacleTimer += deltaTime;
+
+  if (obstacleTimer >= obstacleInterval) {
+    createObstacle();
+    obstacleTimer = 0;
+
+    obstacleInterval = 900 + Math.random() * 850;
+  }
+
+  for (let i = obstacles.length - 1; i >= 0; i--) {
+    const item = obstacles[i];
+
+    item.x -= obstacleSpeed;
+    item.element.style.left = item.x + "px";
+
+    if (item.x < -180) {
+      item.element.remove();
+      obstacles.splice(i, 1);
+    }
+  }
+
+  obstacleSpeed += 0.0015;
+}
+
+function updateScore(currentTime) {
+  if (currentTime - lastScoreTime >= 100) {
+    score++;
+    lastScoreTime = currentTime;
+    scoreText.textContent = "SCORE " + score;
+  }
+}
+
+function getPlayerHitbox() {
+  const rect = player.getBoundingClientRect();
+
+  return {
+    x: rect.left + rect.width * 0.18,
+    y: rect.top + rect.height * 0.18,
+    width: rect.width * 0.64,
+    height: rect.height * 0.64
+  };
+}
+
+function getObstacleHitbox(obstacle) {
+  const rect = obstacle.element.getBoundingClientRect();
+
+  return {
+    x: rect.left + rect.width * 0.12,
+    y: rect.top + rect.height * 0.12,
+    width: rect.width * 0.76,
+    height: rect.height * 0.78
+  };
+}
+
+function isColliding(a, b) {
+  return (
+    a.x < b.x + b.width &&
+    a.x + a.width > b.x &&
+    a.y < b.y + b.height &&
+    a.y + a.height > b.y
+  );
+}
+
+function checkCollisions() {
+  const playerHitbox = getPlayerHitbox();
+
+  for (const obstacle of obstacles) {
+    const obstacleHitbox = getObstacleHitbox(obstacle);
+
+    if (isColliding(playerHitbox, obstacleHitbox)) {
+      endGame();
+      break;
+    }
+  }
+}
+
+function endGame() {
+  isGameOver = true;
+  isPlaying = false;
+
+  cancelAnimationFrame(animationId);
+
+  finalScore.textContent = score;
+  endScreen.style.display = "flex";
+}
+
+function restartGame() {
+  location.reload();
+}
+
+function goSelect() {
+  location.href = "index.html";
+}
+
+document.addEventListener("keydown", function(event) {
+  if (event.code === "Space") {
+    event.preventDefault();
+
+    if (howToOverlay.style.display !== "none") return;
+    if (countdownOverlay.style.display !== "none") return;
+
+    jump();
+  }
+});
+
+document.addEventListener("click", function(event) {
+  if (event.target.classList.contains("start-button")) return;
+  if (event.target.classList.contains("restart-button")) return;
+  if (event.target.classList.contains("back-button")) return;
+  if (howToOverlay.style.display !== "none") return;
+  if (countdownOverlay.style.display !== "none") return;
+
+  jump();
+});
+</script>
+
+</body>
+</html>
