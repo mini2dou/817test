@@ -274,6 +274,7 @@ let basketX = 165;
 let basketSpeed = 8;
 let moveLeft = false;
 let moveRight = false;
+let targetBasketX = basketX;
 
 let items = [];
 let itemTimer = 0;
@@ -288,7 +289,7 @@ const itemTypes = [
     name: "cheesecake",
     src: "images/cheesecake.png",
     score: 5,
-    speed: 8.2,
+    speed: 10,
     width: 54,
     chance: 0.12
   },
@@ -296,7 +297,7 @@ const itemTypes = [
     name: "soccerball",
     src: "images/soccerball.png",
     score: 3,
-    speed: 7.4,
+    speed: 9,
     width: 50,
     chance: 0.18
   },
@@ -304,7 +305,7 @@ const itemTypes = [
     name: "letter",
     src: "images/letter.png",
     score: 2,
-    speed: 6.0,
+    speed: 8,
     width: 48,
     chance: 0.22
   },
@@ -312,7 +313,7 @@ const itemTypes = [
     name: "note",
     src: "images/note.png",
     score: 1,
-    speed: 5.2,
+    speed: 7,
     width: 42,
     chance: 0.22
   },
@@ -320,7 +321,7 @@ const itemTypes = [
     name: "bomb",
     src: "images/bomb.png",
     score: -5,
-    speed: 5.4,
+    speed: 7,
     width: 52,
     chance: 0.12
   },
@@ -328,7 +329,7 @@ const itemTypes = [
     name: "trashbag",
     src: "images/trashbag.png",
     score: -2,
-    speed: 6.2,
+    speed: 8,
     width: 50,
     chance: 0.14
   }
@@ -430,17 +431,19 @@ function gameLoop(currentTime) {
 
 function updateBasket() {
   if (moveLeft) {
-    basketX -= basketSpeed;
+    targetBasketX -= basketSpeed;
   }
 
   if (moveRight) {
-    basketX += basketSpeed;
+    targetBasketX += basketSpeed;
   }
 
   const maxX = gameArea.clientWidth - basket.clientWidth;
 
-  if (basketX < 0) basketX = 0;
-  if (basketX > maxX) basketX = maxX;
+  if (targetBasketX < 0) targetBasketX = 0;
+  if (targetBasketX > maxX) targetBasketX = maxX;
+
+  basketX += (targetBasketX - basketX) * 0.35;
 
   basket.style.left = basketX + "px";
   basket.style.transform = "none";
@@ -458,7 +461,7 @@ function updateItems(deltaTime) {
   for (let i = items.length - 1; i >= 0; i--) {
     const item = items[i];
 
-    item.y += item.speed * (deltaTime / 16.67);
+    item.y += item.speed * 1.2 * (deltaTime / 16.67);
     item.element.style.top = item.y + "px";
 
     if (item.y > gameArea.clientHeight + 80) {
@@ -564,7 +567,7 @@ document.addEventListener("pointermove", function(event) {
   const screenRect = gameArea.getBoundingClientRect();
   const touchX = event.clientX - screenRect.left;
 
-  basketX = touchX - basket.clientWidth / 2;
+  targetBasketX = touchX - basket.clientWidth / 2;
 });
 
 document.addEventListener("pointerdown", function(event) {
@@ -577,7 +580,7 @@ document.addEventListener("pointerdown", function(event) {
   const screenRect = gameArea.getBoundingClientRect();
   const touchX = event.clientX - screenRect.left;
 
-  basketX = touchX - basket.clientWidth / 2;
+  targetBasketX = touchX - basket.clientWidth / 2;
 });
 </script>
 

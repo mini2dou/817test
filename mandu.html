@@ -459,7 +459,7 @@ function updateObstacles(deltaTime) {
       obstacles.splice(i, 1);
     }
   }
-  obstacleSpeed = Math.min(obstacleSpeed + 0.0008, 12);
+  obstacleSpeed = Math.min(obstacleSpeed + 0.001, 12);
 
 groundPosition -= obstacleSpeed;
 
