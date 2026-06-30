@@ -387,15 +387,15 @@ function judgeTiming() {
   const maxDistance = gauge.clientWidth / 2;
   const distancePercent = (distance / maxDistance) * 100;
 
-  if (distancePercent <= 4) {
+  if (distancePercent <= 6) {
     return { name: "PERFECT", score: 10, className: "result-perfect" };
   }
 
-  if (distancePercent <= 12) {
+  if (distancePercent <= 16) {
     return { name: "GREAT", score: 7, className: "result-great" };
   }
 
-  if (distancePercent <= 25) {
+  if (distancePercent <= 32) {
     return { name: "GOOD", score: 4, className: "result-good" };
   }
 

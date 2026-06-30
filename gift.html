@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>민재를 위한 선물 준비</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  background: #cfeeff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: Arial, sans-serif;
+  user-select: none;
+  touch-action: none;
+}
+
+.phone-screen {
+  width: min(100vw, 430px);
+  height: min(100vh, 860px);
+  aspect-ratio: 9 / 16;
+  background: #fff4fb;
+  position: relative;
+  overflow: hidden;
+}
+
+.score {
+  position: absolute;
+  top: 22px;
+  right: 24px;
+  font-size: 20px;
+  font-weight: 900;
+  color: #b15f8a;
+  z-index: 5;
+}
+
+.timer {
+  position: absolute;
+  top: 22px;
+  left: 24px;
+  font-size: 20px;
+  font-weight: 900;
+  color: #b15f8a;
+  z-index: 5;
+}
+
+.game-area {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.basket {
+  position: absolute;
+  bottom: 56px;
+  left: 50%;
+  width: 105px;
+  transform: translateX(-50%);
+  image-rendering: pixelated;
+  z-index: 4;
+}
+
+.item {
+  position: absolute;
+  top: -80px;
+  image-rendering: pixelated;
+  z-index: 3;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 244, 251, 0.96);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10;
+}
+
+.how-to-box {
+  width: 86%;
+  padding: 26px 22px;
+  background: white;
+  border: 4px solid #f0a6c8;
+  border-radius: 20px;
+  text-align: center;
+  color: #b15f8a;
+}
+
+.how-to-box h1 {
+  font-size: 26px;
+  margin-bottom: 18px;
+}
+
+.how-to-box p {
+  font-size: 15px;
+  line-height: 1.7;
+  margin-bottom: 14px;
+}
+
+.item-list {
+  font-size: 15px;
+  line-height: 1.9;
+  color: #333;
+  margin-bottom: 18px;
+}
+
+.start-button,
+.restart-button,
+.back-button {
+  padding: 12px 26px;
+  border: none;
+  border-radius: 12px;
+  background: #e889b8;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.countdown {
+  font-size: 72px;
+  font-weight: 900;
+  color: #b15f8a;
+}
+
+.end-screen {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 244, 251, 0.96);
+  z-index: 9;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+  color: #b15f8a;
+}
+
+.end-screen h2 {
+  font-size: 32px;
+}
+
+.final-score {
+  font-size: 34px;
+  font-weight: 900;
+  color: #222;
+}
+
+.button-row {
+  display: flex;
+  gap: 10px;
+}
+
+.tutorial-items {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.tutorial-items img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+body {
+  touch-action: none;
+}
+
+.phone-screen {
+  touch-action: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="phone-screen">
+  <div class="timer" id="timerText">TIME 30</div>
+  <div class="score" id="scoreText">SCORE 0</div>
+
+  <div class="game-area" id="gameArea">
+    <img src="images/basket.png" class="basket" id="basket">
+  </div>
+
+  <div class="overlay" id="howToOverlay">
+    <div class="how-to-box">
+      <h1>HOW TO PLAY</h1>
+
+      <p>
+        민재를 위한 선물을 준비하세요!<br>
+        선물바구니를 움직여 떨어지는 아이템을 받으세요.
+      </p>
+
+<div class="item-list">
+
+  <div style="font-size:22px; margin-bottom:10px;">
+  ❤️
+</div>
+
+<div class="tutorial-items">
+  <img src="images/cheesecake.png">
+  <img src="images/soccerball.png">
+  <img src="images/letter.png">
+  <img src="images/note.png">
+</div>
+
+<div style="font-size:22px; margin-bottom:10px;">
+  💔
+</div>
+
+<div class="tutorial-items">
+  <img src="images/bomb.png">
+  <img src="images/trashbag.png">
+</div>
+
+</div>
+
+<p>
+  선물마다 점수가 다릅니다.<br>
+  민재가 좋아할 선물을 신중하게 골라보세요!
+</p>
+
+      <button class="start-button" onclick="startCountdown()">확인</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="countdownOverlay" style="display:none;">
+    <div class="countdown" id="countdownText">3</div>
+  </div>
+
+  <div class="end-screen" id="endScreen">
+    <h2>GAME END</h2>
+    <div>SCORE</div>
+    <div class="final-score" id="finalScore">0</div>
+
+    <div class="button-row">
+      <button class="restart-button" onclick="restartGame()">다시하기</button>
+      <button class="back-button" onclick="goSelect()">선택화면</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const gameArea = document.getElementById("gameArea");
+const basket = document.getElementById("basket");
+const scoreText = document.getElementById("scoreText");
+const timerText = document.getElementById("timerText");
+const finalScore = document.getElementById("finalScore");
+
+const howToOverlay = document.getElementById("howToOverlay");
+const countdownOverlay = document.getElementById("countdownOverlay");
+const countdownText = document.getElementById("countdownText");
+const endScreen = document.getElementById("endScreen");
+
+let score = 0;
+let timeLeft = 30;
+let isPlaying = false;
+let isGameOver = false;
+
+let basketX = 165;
+let basketSpeed = 8;
+let moveLeft = false;
+let moveRight = false;
+
+let items = [];
+let itemTimer = 0;
+let itemInterval = 650;
+
+let lastTime = 0;
+let animationId = null;
+let timerId = null;
+
+const itemTypes = [
+  {
+    name: "cheesecake",
+    src: "images/cheesecake.png",
+    score: 5,
+    speed: 8.2,
+    width: 54,
+    chance: 0.12
+  },
+  {
+    name: "soccerball",
+    src: "images/soccerball.png",
+    score: 3,
+    speed: 7.4,
+    width: 50,
+    chance: 0.18
+  },
+  {
+    name: "letter",
+    src: "images/letter.png",
+    score: 2,
+    speed: 6.0,
+    width: 48,
+    chance: 0.22
+  },
+  {
+    name: "note",
+    src: "images/note.png",
+    score: 1,
+    speed: 5.2,
+    width: 42,
+    chance: 0.22
+  },
+  {
+    name: "bomb",
+    src: "images/bomb.png",
+    score: -5,
+    speed: 5.4,
+    width: 52,
+    chance: 0.12
+  },
+  {
+    name: "trashbag",
+    src: "images/trashbag.png",
+    score: -2,
+    speed: 6.2,
+    width: 50,
+    chance: 0.14
+  }
+];
+
+function startCountdown() {
+  howToOverlay.style.display = "none";
+  countdownOverlay.style.display = "flex";
+
+  const values = ["3", "2", "1", "START!"];
+  let index = 0;
+
+  countdownText.textContent = values[index];
+
+  const timer = setInterval(() => {
+    index++;
+
+    if (index >= values.length) {
+      clearInterval(timer);
+      countdownOverlay.style.display = "none";
+      startGame();
+      return;
+    }
+
+    countdownText.textContent = values[index];
+  }, 700);
+}
+
+function startGame() {
+  isPlaying = true;
+  isGameOver = false;
+  lastTime = performance.now();
+
+  timerId = setInterval(() => {
+    timeLeft--;
+    timerText.textContent = "TIME " + timeLeft;
+
+    if (timeLeft <= 0) {
+      endGame();
+    }
+  }, 1000);
+
+  animationId = requestAnimationFrame(gameLoop);
+}
+
+function pickItemType() {
+  const random = Math.random();
+  let total = 0;
+
+  for (const type of itemTypes) {
+    total += type.chance;
+
+    if (random <= total) {
+      return type;
+    }
+  }
+
+  return itemTypes[0];
+}
+
+function createItem() {
+  const type = pickItemType();
+
+  const item = document.createElement("img");
+  item.src = type.src;
+  item.classList.add("item");
+  item.style.width = type.width + "px";
+
+  const maxX = gameArea.clientWidth - type.width;
+  const x = Math.random() * maxX;
+
+  item.style.left = x + "px";
+  item.style.top = "-80px";
+
+  gameArea.appendChild(item);
+
+  items.push({
+    element: item,
+    x: x,
+    y: -80,
+    width: type.width,
+    speed: type.speed,
+    score: type.score
+  });
+}
+
+function gameLoop(currentTime) {
+  if (!isPlaying || isGameOver) return;
+
+  const deltaTime = currentTime - lastTime;
+  lastTime = currentTime;
+
+  updateBasket();
+  updateItems(deltaTime);
+  checkCollisions();
+
+  animationId = requestAnimationFrame(gameLoop);
+}
+
+function updateBasket() {
+  if (moveLeft) {
+    basketX -= basketSpeed;
+  }
+
+  if (moveRight) {
+    basketX += basketSpeed;
+  }
+
+  const maxX = gameArea.clientWidth - basket.clientWidth;
+
+  if (basketX < 0) basketX = 0;
+  if (basketX > maxX) basketX = maxX;
+
+  basket.style.left = basketX + "px";
+  basket.style.transform = "none";
+}
+
+function updateItems(deltaTime) {
+  itemTimer += deltaTime;
+
+  if (itemTimer >= itemInterval) {
+    createItem();
+    itemTimer = 0;
+    itemInterval = 520 + Math.random() * 420;
+  }
+
+  for (let i = items.length - 1; i >= 0; i--) {
+    const item = items[i];
+
+    item.y += item.speed * (deltaTime / 16.67);
+    item.element.style.top = item.y + "px";
+
+    if (item.y > gameArea.clientHeight + 80) {
+      item.element.remove();
+      items.splice(i, 1);
+    }
+  }
+}
+
+function getBasketHitbox() {
+  const rect = basket.getBoundingClientRect();
+
+  return {
+    x: rect.left + rect.width * 0.12,
+    y: rect.top + rect.height * 0.35,
+    width: rect.width * 0.76,
+    height: rect.height * 0.5
+  };
+}
+
+function getItemHitbox(item) {
+  const rect = item.element.getBoundingClientRect();
+
+  return {
+    x: rect.left + rect.width * 0.15,
+    y: rect.top + rect.height * 0.15,
+    width: rect.width * 0.7,
+    height: rect.height * 0.7
+  };
+}
+
+function isColliding(a, b) {
+  return (
+    a.x < b.x + b.width &&
+    a.x + a.width > b.x &&
+    a.y < b.y + b.height &&
+    a.y + a.height > b.y
+  );
+}
+
+function checkCollisions() {
+  const basketHitbox = getBasketHitbox();
+
+  for (let i = items.length - 1; i >= 0; i--) {
+    const item = items[i];
+    const itemHitbox = getItemHitbox(item);
+
+    if (isColliding(basketHitbox, itemHitbox)) {
+      score += item.score;
+
+      if (score < 0) score = 0;
+
+      scoreText.textContent = "SCORE " + score;
+
+      item.element.remove();
+      items.splice(i, 1);
+    }
+  }
+}
+
+function endGame() {
+  isGameOver = true;
+  isPlaying = false;
+
+  clearInterval(timerId);
+  cancelAnimationFrame(animationId);
+
+  finalScore.textContent = score;
+  endScreen.style.display = "flex";
+}
+
+function restartGame() {
+  location.reload();
+}
+
+function goSelect() {
+  location.href = "index.html";
+}
+
+document.addEventListener("keydown", function(event) {
+  if (event.code === "ArrowLeft") {
+    moveLeft = true;
+  }
+
+  if (event.code === "ArrowRight") {
+    moveRight = true;
+  }
+});
+
+document.addEventListener("keyup", function(event) {
+  if (event.code === "ArrowLeft") {
+    moveLeft = false;
+  }
+
+  if (event.code === "ArrowRight") {
+    moveRight = false;
+  }
+});
+
+document.addEventListener("pointermove", function(event) {
+  if (!isPlaying || isGameOver) return;
+
+  const screenRect = gameArea.getBoundingClientRect();
+  const touchX = event.clientX - screenRect.left;
+
+  basketX = touchX - basket.clientWidth / 2;
+});
+
+document.addEventListener("pointerdown", function(event) {
+  if (event.target.classList.contains("start-button")) return;
+  if (event.target.classList.contains("restart-button")) return;
+  if (event.target.classList.contains("back-button")) return;
+
+  if (!isPlaying || isGameOver) return;
+
+  const screenRect = gameArea.getBoundingClientRect();
+  const touchX = event.clientX - screenRect.left;
+
+  basketX = touchX - basket.clientWidth / 2;
+});
+</script>
+
+</body>
+</html>
